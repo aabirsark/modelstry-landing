@@ -26,6 +26,7 @@ export default function RegisterPage() {
     fullName: '',
     phone: '',
     state: '',
+    instagram: '',
     hearAbout: ''
   });
   
@@ -212,6 +213,28 @@ export default function RegisterPage() {
                       )}
                     </AnimatePresence>
                   </div>
+                </div>
+
+                {/* Floating Label Input - Instagram ID */}
+                <div className="relative group">
+                  <input 
+                    type="text" 
+                    id="instagram"
+                    required
+                    value={formData.instagram}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setFormData({...formData, instagram: val.startsWith('@') || val === '' ? val : '@' + val});
+                    }}
+                    className="block w-full h-12 px-4 pt-4 pb-1 text-sm text-white bg-white/5 border border-white/10 rounded-xl appearance-none focus:outline-none focus:ring-1 focus:ring-white/30 focus:border-transparent focus:bg-white/10 transition-all peer"
+                    placeholder=" "
+                  />
+                  <label 
+                    htmlFor="instagram"
+                    className="absolute text-sm text-gray-400 duration-300 transform -translate-y-2.5 scale-75 top-4 z-10 origin-[0] left-4 peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-2.5 peer-focus:text-white"
+                  >
+                    Instagram Handle
+                  </label>
                 </div>
 
                 {/* Custom Pills */}

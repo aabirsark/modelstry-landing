@@ -27,7 +27,7 @@ const Navbar = () => {
   const navLinks = [
     { name: 'Features', href: '#features' },
     { name: 'How it Works', href: '#discovery' },
-    { name: 'Testimonials', href: '#faq' },
+    { name: 'FAQ', href: '#faq' },
   ];
 
   return (
@@ -193,7 +193,7 @@ const HeroSection = () => {
               }}
               className={clsx('text-5xl', 'md:text-7xl', 'lg:text-8xl', 'font-black', 'text-transparent', 'bg-clip-text', 'bg-gradient-to-br', 'from-white', 'via-gray-200', 'to-gray-600', 'tracking-tight', 'leading-[1.1]')}
             >
-              Swipe. Shoot. Create.
+              Swipe. Match. Create.
             </motion.h1>
           </div>
 
@@ -205,7 +205,7 @@ const HeroSection = () => {
             }}
             className={clsx('text-lg', 'md:text-xl', 'text-gray-400', 'mb-10', 'max-w-2xl', 'mx-auto', 'font-light')}
           >
-            Connect with local models, photographers, and videographers instantly. Stop searching for talent and start building your next masterpiece.
+            Connect with local or out of state models, photographers, and videographers instantly. Model agencies Stop searching for talent and start building your next masterpiece only on Modelstry!
           </motion.p>
 
           {/* CTA Buttons */}
@@ -223,9 +223,7 @@ const HeroSection = () => {
               </button>
             </div>
 
-            <button className={clsx('w-full', 'sm:w-auto', 'px-8', 'py-4', 'text-base', 'font-bold', 'text-white', 'bg-white/5', 'backdrop-blur-md', 'border', 'border-white/20', 'rounded-full', 'hover:bg-white/10', 'hover:border-white/40', 'transition-all', 'duration-300')}>
-              Explore Talent
-            </button>
+
           </motion.div>
         </motion.div>
       </motion.div>
@@ -277,26 +275,34 @@ const FeaturesSection = () => {
     {
       number: "1",
       title: "For Models",
-      description: "Build your portfolio, find local gigs, and connect with visionary photographers who match your aesthetic perfectly.",
+      description: "Build your portfolio, as a professional or aspiring model , find local gigs, and connect with visionary photographers who match your aesthetic perfectly.",
       colorClass: "bg-purple-500",
       hoverBorderClass: "hover:border-purple-500/50",
-      perks: ["Local Gigs", "Portfolio Showcase", "Match Aesthetic", "Direct Booking"]
+      perks: ["Local Gigs", "Portfolio Showcase", "Match Aesthetic", "Search and Match with who you want to work with", "Get found and hired by model agencies"]
     },
     {
       number: "2",
       title: "For Photographers",
-      description: "Discover fresh faces and unique talent right in your city. Stop endless scrolling and start creating.",
+      description: "Discover fresh faces and unique talent right in your city or get hired for travel gigs for professional or aspiring photographers . Stop endless scrolling and start creating.",
       colorClass: "bg-blue-500",
       hoverBorderClass: "hover:border-blue-500/50",
-      perks: ["Fresh Faces", "Unique Talent Search", "City-Specific", "Direct Contact"]
+      perks: ["Fresh Faces to work with", "Unique Talent Search", "City-Specific or Travel Gigs", "Direct match Contact", "Work with Models, Photographers and Model agencies"]
     },
     {
       number: "3",
       title: "For Videographers",
-      description: "Source actors and models for your next music video, commercial, or creative short film instantly.",
+      description: "Source models, photographers for your next music video, commercial, or creative short film instantly if model is a actor as well",
       colorClass: "bg-green-400",
       hoverBorderClass: "hover:border-green-400/50",
-      perks: ["Actor Sourcing", "Video Talents", "Casting Calls", "Direct Project Access"]
+      perks: ["Model Sourcing", "Video Talents", "Model agencies hire", "Direct Project Access that you create or hired to be apart of when negotiating the three matches your communicating with"]
+    },
+    {
+      number: "4",
+      title: "For Model Agencies",
+      description: "Find the next talent to join your roster or team  within your standards. For either models,  photographers , videographers, that’s even if there professional or aspiring in any major city or around major city’s .",
+      colorClass: "bg-red-400",
+      hoverBorderClass: "hover:border-red-400/50",
+      perks: ["Scout for any talent", "Negotiate your terms with talent when you match and start conversation", "profile verification to stand out more to future talent for hire", "Expand your agency roster or team within days", "fresh faces to build into a star"]
     }
   ];
 
@@ -366,17 +372,20 @@ const MapSection = () => {
                 <span>Hyper-Local Discovery</span>
               </div>
               <h2 className={clsx('text-4xl', 'md:text-5xl', 'font-bold', 'text-white', 'mb-6', 'leading-tight')}>
-                The DMV's creative scene, <span className={clsx('italic', 'text-gray-400', 'font-serif')}>mapped.</span>
+                The Modelstry's creative scene, <span className={clsx('italic', 'text-gray-400', 'font-serif')}>mapped.</span>
               </h2>
               <p className={clsx('text-lg', 'text-gray-400', 'font-light', 'leading-relaxed', 'mb-8')}>
-                Set your radius across D.C., Maryland, or Virginia. Scan the area and instantly match with available photographers and models nearby.
+                Set your radius across your local major city’s or city search any major city
+                Swipe through the area and start creating or get hired when matched with available photographers, videographers and models or get hired by model agencies!.
               </p>
 
               <ul className="space-y-4">
                 {[
                   "Real-time location matching",
-                  "Filter by style, rate, and availability",
-                  "Secure in-app messaging"
+                  "Filter by style or standers , rate, and availability",
+                  "Secure in-app messaging to get hired or create your own masterpiece and execute it in real time with match’s",
+                  "Create your own roster for hire for your own fashion show",
+                  "Platinum services gives you the ultimate advantage to stay on top and consistently in the front of the line as potential match’s in any city with most unique features and filters for all preferences"
                 ].map((item, i) => (
                   <motion.li
                     key={i}
@@ -546,7 +555,7 @@ const FAQSection = () => {
     },
     {
       question: "Can I book paid gigs through the app?",
-      answer: "Absolutely. When setting up a collaboration, you can specify whether it's TFP (Time for Print/Portfolio) or a paid gig, complete with secure in-app contract templates."
+      answer: "Absolutely. When setting up a collaboration with a match you can specify whether it's TFP (Time for Print/Portfolio) or a paid gig, complete with finalizing your details with your own contract to one another that’s the purpose for you to keep your percentage or price you negotiate instead of a booking agent. what Modelstry does is connect you with your specific interests that meets your standards or to get hired with you matching with one another  then users conduct finalizing contract of hire or gig own your own hire as a talent or model agency with all parties emails."
     }
   ];
 
