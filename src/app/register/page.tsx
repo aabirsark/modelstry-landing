@@ -280,6 +280,15 @@ export default function RegisterPage() {
             )}
           </AnimatePresence>
         </div>
+
+        {/* Footer Legal Links */}
+        <div className="mt-6 text-center text-xs text-gray-500 flex justify-center gap-4">
+          <a href="/privacy" className="hover:text-gray-300 transition-colors underline underline-offset-4">Privacy Policy</a>
+          <span>•</span>
+          <a href="/terms" className="hover:text-gray-300 transition-colors underline underline-offset-4">Terms of Use</a>
+          <span>•</span>
+          <a href="/support" className="hover:text-gray-300 transition-colors underline underline-offset-4">Support</a>
+        </div>
       </motion.div>
     </div>
   );

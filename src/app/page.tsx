@@ -3,124 +3,15 @@ import clsx from 'clsx';
 
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, useScroll, useTransform, AnimatePresence } from 'framer-motion';
-import { Camera, Video, User, MapPin, Star, ChevronDown, Sparkles, Navigation, Menu, X, Plus } from 'lucide-react';
+import { Camera, Video, User, MapPin, Star, ChevronDown, Sparkles, Navigation, Menu, X, Plus, Building2, CheckCircle2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import Navbar from '@/components/Navbar';
+import Footer from '@/components/Footer';
 
 // --- Components ---
 
-const Navbar = () => {
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const { scrollY } = useScroll();
-  const [isScrolled, setIsScrolled] = useState(false);
-  const router = useRouter();
 
-  useEffect(() => {
-    return scrollY.onChange((latest) => {
-      if (latest > 50) {
-        setIsScrolled(true);
-      } else {
-        setIsScrolled(false);
-      }
-    });
-  }, [scrollY]);
 
-  const navLinks = [
-    { name: 'Features', href: '#features' },
-    { name: 'How it Works', href: '#discovery' },
-    { name: 'FAQ', href: '#faq' },
-  ];
-
-  return (
-    <>
-      <motion.nav
-        initial={{ y: -50, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ type: "spring", stiffness: 100, damping: 15, delay: 0.5 }}
-        className={clsx(
-          'fixed z-50 transition-all duration-500 ease-in-out flex items-center justify-between',
-          isScrolled
-            ? 'top-0 left-0 right-0 px-6 py-4 bg-black/60 backdrop-blur-md border-b border-white/10 rounded-none'
-            : 'top-4 left-4 right-4 md:left-1/2 md:-translate-x-1/2 md:w-[90%] max-w-6xl px-6 py-4 bg-black/40 backdrop-blur-md border border-white/10 rounded-full'
-        )}
-      >
-        <div className={clsx('text-2xl', 'font-black', 'tracking-tighter', 'text-white', 'flex', 'items-center', 'gap-2', 'z-50')}>
-          <Sparkles className={clsx('w-6', 'h-6', 'text-purple-500')} />
-          Modelstry
-        </div>
-
-        <div className={clsx('hidden', 'md:flex', 'items-center', 'gap-8')}>
-          {navLinks.map((link) => (
-            <a key={link.name} href={link.href} className={clsx('relative', 'group', 'text-sm', 'font-medium', 'text-gray-300', 'hover:text-white', 'transition-colors')}>
-              {link.name}
-              <span className={clsx('absolute', 'left-0', 'right-0', 'bottom-[-4px]', 'h-[2px]', 'bg-purple-500', 'origin-left', 'scale-x-0', 'transition-transform', 'duration-300', 'ease-out', 'group-hover:scale-x-100')} />
-            </a>
-          ))}
-        </div>
-
-        <div className={clsx('hidden', 'md:flex', 'items-center', 'gap-4')}>
-          <button className={clsx('text-sm', 'font-medium', 'text-white', 'hover:text-purple-400', 'transition-colors')}>Log In</button>
-
-          <div className={clsx('relative', 'group')}>
-            {/* Gradient Border Effect */}
-            <div className={clsx('absolute', '-inset-[1px]', 'bg-gradient-to-r', 'from-purple-600', 'to-pink-500', 'rounded-full', 'blur-[2px]', 'opacity-70', 'group-hover:opacity-100', 'transition', 'duration-300')} />
-            <button onClick={() => router.push('/register')} className={clsx('relative', 'px-6', 'py-2', 'text-sm', 'font-semibold', 'text-white', 'bg-black', 'rounded-full', 'transition-all', 'duration-300')}>
-              Join Waitlist
-            </button>
-          </div>
-        </div>
-
-        {/* Hamburger Menu Icon */}
-        <button
-          className={clsx('md:hidden', 'z-50', 'text-white')}
-          onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-        >
-          {isMobileMenuOpen ? <X className={clsx('w-6', 'h-6')} /> : <Menu className={clsx('w-6', 'h-6')} />}
-        </button>
-      </motion.nav>
-
-      {/* Mobile Menu Overlay */}
-      <AnimatePresence>
-        {isMobileMenuOpen && (
-          <motion.div
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            transition={{ duration: 0.3 }}
-            className={clsx('fixed', 'inset-0', 'z-40', 'bg-black/80', 'backdrop-blur-xl', 'flex', 'flex-col', 'items-center', 'justify-center', 'gap-8', 'px-6')}
-          >
-            {navLinks.map((link, i) => (
-              <motion.a
-                key={link.name}
-                href={link.href}
-                onClick={() => setIsMobileMenuOpen(false)}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.1 + i * 0.1 }}
-                className={clsx('text-3xl', 'font-bold', 'text-white', 'hover:text-purple-400', 'transition-colors')}
-              >
-                {link.name}
-              </motion.a>
-            ))}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.4 }}
-              className={clsx('flex', 'flex-col', 'items-center', 'gap-6', 'mt-8', 'w-full', 'max-w-sm')}
-            >
-              <button className={clsx('text-xl', 'font-medium', 'text-gray-300', 'hover:text-white', 'transition-colors')}>Log In</button>
-              <div className={clsx('relative', 'group', 'w-full')}>
-                <div className={clsx('absolute', '-inset-[1px]', 'bg-gradient-to-r', 'from-purple-600', 'to-pink-500', 'rounded-full', 'blur-[2px]', 'opacity-70', 'group-hover:opacity-100', 'transition', 'duration-300')} />
-                <button onClick={() => router.push('/register')} className={clsx('relative', 'w-full', 'px-6', 'py-4', 'text-lg', 'font-semibold', 'text-white', 'bg-black', 'rounded-full', 'transition-all', 'duration-300')}>
-                  Join Waitlist
-                </button>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </>
-  );
-};
 
 const HeroSection = () => {
   const router = useRouter();
@@ -231,37 +122,52 @@ const HeroSection = () => {
   );
 };
 
-const FeatureCard = ({ number, title, description, colorClass, hoverBorderClass, perks, delay }: any) => {
+const FeatureCard = ({ number, title, description, badgeIcon: Icon, accentGradient, hoverBorderClass, glowClass, perks, delay }: any) => {
   return (
     <motion.div
       initial={{ opacity: 0, y: 30 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-50px" }}
       transition={{ duration: 0.6, delay }}
-      whileHover={{ y: -5 }}
+      whileHover={{ y: -6 }}
       className={clsx(
-        'group relative h-full bg-white/[0.02] backdrop-blur-xl border border-white/10 rounded-2xl p-8 overflow-hidden transition-colors duration-500 flex flex-col',
+        'group relative h-full bg-white/[0.02] backdrop-blur-2xl border border-white/10 rounded-3xl p-7 overflow-hidden transition-all duration-500 flex flex-col justify-between hover:shadow-2xl',
         hoverBorderClass
       )}
     >
-      {/* Large Background Number */}
-      <div className={clsx('absolute', '-top-4', 'left-4', 'text-[10rem]', 'font-bold', 'text-white', 'opacity-5', 'select-none', 'leading-none', 'z-0')}>
+      {/* Top Accent Line */}
+      <div className={clsx('absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r', accentGradient, 'opacity-40 group-hover:opacity-100 transition-opacity duration-500')} />
+
+      {/* Large Background Watermark Number */}
+      <div className="absolute -top-3 -right-2 text-8xl font-black text-white/[0.03] group-hover:text-white/[0.07] select-none transition-colors duration-500 font-mono pointer-events-none">
         {number}
       </div>
 
-      {/* Floating Glowing Accent */}
-      <div className={clsx('absolute -bottom-10 -right-10 w-40 h-40 rounded-full blur-[60px] opacity-0 group-hover:opacity-30 transition-opacity duration-500 z-0', colorClass)} />
+      {/* Hover Background Glow */}
+      <div className={clsx('absolute -bottom-12 -left-12 w-44 h-44 rounded-full blur-[70px] opacity-0 group-hover:opacity-20 transition-opacity duration-500 pointer-events-none', glowClass)} />
 
-      {/* Content */}
-      <div className={clsx('relative', 'z-10', 'flex-1', 'flex', 'flex-col')}>
-        <h3 className={clsx('text-2xl', 'font-bold', 'text-white', 'mb-3', 'tracking-wide')}>{title}</h3>
-        <p className={clsx('text-gray-400', 'text-sm', 'leading-relaxed', 'font-light', 'mb-8')}>{description}</p>
+      <div>
+        {/* Role Icon Header */}
+        <div className="flex items-center justify-between mb-5 relative z-10">
+          <div className="p-3 rounded-2xl bg-white/[0.05] border border-white/10 text-white flex items-center justify-center shadow-inner group-hover:scale-110 transition-transform duration-300">
+            <Icon className="w-5 h-5 text-purple-400" />
+          </div>
+          <span className="text-xs font-mono text-gray-500 font-semibold uppercase tracking-wider">{number} / 04</span>
+        </div>
 
-        <ul className={clsx('space-y-3', 'mt-auto')}>
+        {/* Title & Description */}
+        <h3 className="text-xl font-bold text-white mb-3 tracking-tight group-hover:text-purple-300 transition-colors">{title}</h3>
+        <p className="text-gray-400 text-sm leading-relaxed font-light mb-6 min-h-[60px]">{description}</p>
+      </div>
+
+      {/* Perks List */}
+      <div className="pt-4 border-t border-white/5 relative z-10">
+        <div className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">Key Capabilities</div>
+        <ul className="space-y-2.5">
           {perks.map((perk: string, i: number) => (
-            <li key={i} className={clsx('flex', 'items-start', 'gap-3', 'text-sm', 'text-gray-300')}>
-              <span className={clsx('text-white/30', 'font-mono', 'font-medium', 'mt-[1px]')}>+</span>
-              <span className={clsx('font-medium', 'tracking-wide')}>{perk}</span>
+            <li key={i} className="flex items-start gap-2.5 text-xs text-gray-300">
+              <CheckCircle2 className="w-3.5 h-3.5 text-purple-400 shrink-0 mt-0.5" />
+              <span className="font-medium tracking-wide leading-snug">{perk}</span>
             </li>
           ))}
         </ul>
@@ -273,78 +179,113 @@ const FeatureCard = ({ number, title, description, colorClass, hoverBorderClass,
 const FeaturesSection = () => {
   const features = [
     {
-      number: "1",
+      number: "01",
       title: "For Models",
-      description: "Build your portfolio, as a professional or aspiring model , find local gigs, and connect with visionary photographers who match your aesthetic perfectly.",
-      colorClass: "bg-purple-500",
-      hoverBorderClass: "hover:border-purple-500/50",
-      perks: ["Local Gigs", "Portfolio Showcase", "Match Aesthetic", "Search and Match with who you want to work with", "Get found and hired by model agencies"]
+      description: "Build a high-impact portfolio, discover verified local gigs, and connect with visionary photographers and agencies.",
+      badgeIcon: User,
+      accentGradient: "from-purple-500 via-pink-500 to-transparent",
+      hoverBorderClass: "hover:border-purple-500/40",
+      glowClass: "bg-purple-500",
+      perks: [
+        "Local & Travel Gig Discovery",
+        "Interactive Portfolio Showcase",
+        "Aesthetic & Style Matching",
+        "Direct Messaging & Booking",
+        "Scouted by Verified Agencies"
+      ]
     },
     {
-      number: "2",
+      number: "02",
       title: "For Photographers",
-      description: "Discover fresh faces and unique talent right in your city or get hired for travel gigs for professional or aspiring photographers . Stop endless scrolling and start creating.",
-      colorClass: "bg-blue-500",
-      hoverBorderClass: "hover:border-blue-500/50",
-      perks: ["Fresh Faces to work with", "Unique Talent Search", "City-Specific or Travel Gigs", "Direct match Contact", "Work with Models, Photographers and Model agencies"]
+      description: "Source fresh talent and unique models in your city or for upcoming travel shoots. Stop scrolling and start executing.",
+      badgeIcon: Camera,
+      accentGradient: "from-blue-500 via-indigo-500 to-transparent",
+      hoverBorderClass: "hover:border-blue-500/40",
+      glowClass: "bg-blue-500",
+      perks: [
+        "Fresh Faces & Talent Search",
+        "City & Radius Talent Filtering",
+        "Custom Shoot Collaborations",
+        "Direct Contact & Messaging",
+        "Multi-Role Match Network"
+      ]
     },
     {
-      number: "3",
+      number: "03",
       title: "For Videographers",
-      description: "Source models, photographers for your next music video, commercial, or creative short film instantly if model is a actor as well",
-      colorClass: "bg-green-400",
-      hoverBorderClass: "hover:border-green-400/50",
-      perks: ["Model Sourcing", "Video Talents", "Model agencies hire", "Direct Project Access that you create or hired to be apart of when negotiating the three matches your communicating with"]
+      description: "Find models and actors for music videos, commercial projects, and creative short films with instant availability.",
+      badgeIcon: Video,
+      accentGradient: "from-pink-500 via-rose-500 to-transparent",
+      hoverBorderClass: "hover:border-pink-500/40",
+      glowClass: "bg-pink-500",
+      perks: [
+        "Instant Model & Actor Sourcing",
+        "Video-Ready Creative Talent",
+        "Commercial & Music Video Gigs",
+        "Direct Project Negotiations",
+        "Team & Roster Building"
+      ]
     },
     {
-      number: "4",
+      number: "04",
       title: "For Model Agencies",
-      description: "Find the next talent to join your roster or team  within your standards. For either models,  photographers , videographers, that’s even if there professional or aspiring in any major city or around major city’s .",
-      colorClass: "bg-red-400",
-      hoverBorderClass: "hover:border-red-400/50",
-      perks: ["Scout for any talent", "Negotiate your terms with talent when you match and start conversation", "profile verification to stand out more to future talent for hire", "Expand your agency roster or team within days", "fresh faces to build into a star"]
+      description: "Scout emerging talent, expand your agency roster, and verify credentials across major cities worldwide.",
+      badgeIcon: Building2,
+      accentGradient: "from-amber-500 via-orange-500 to-transparent",
+      hoverBorderClass: "hover:border-amber-500/40",
+      glowClass: "bg-amber-500",
+      perks: [
+        "Targeted Roster Scouting",
+        "In-App Terms Negotiation",
+        "Verified Agency Credibility",
+        "Fast-Track Roster Expansion",
+        "Discover Rising Talent First"
+      ]
     }
   ];
 
   return (
-    <section id="features" className={clsx('py-16', 'md:py-20', 'px-6', 'bg-[#0F0F11]', 'relative', 'z-20', 'overflow-hidden')}>
-      {/* Animated Grid Background */}
-      <motion.div
-        animate={{ backgroundPosition: ["0px 0px", "40px 40px"] }}
-        transition={{ repeat: Infinity, duration: 4, ease: "linear" }}
-        className={clsx('absolute', 'inset-0', 'z-0', 'opacity-30')}
-        style={{
-          backgroundImage: `linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px)`,
-          backgroundSize: '40px 40px',
-          maskImage: 'radial-gradient(ellipse at center, black 0%, transparent 70%)',
-          WebkitMaskImage: 'radial-gradient(ellipse at center, black 0%, transparent 70%)'
-        }}
-      />
+    <section id="features" className="py-20 px-6 bg-[#0B0B0E] relative z-20 overflow-hidden">
+      {/* Subtle Ambient Light Gradient */}
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[400px] bg-purple-600/10 rounded-full blur-[140px] pointer-events-none" />
 
-      <div className={clsx('max-w-7xl', 'mx-auto', 'relative', 'z-10')}>
-        <div className={clsx('text-center', 'mb-20')}>
+      <div className="max-w-7xl mx-auto relative z-10">
+        <div className="text-center mb-16">
+          <motion.div
+            initial={{ opacity: 0, y: 15 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-purple-500/10 border border-purple-500/20 text-purple-300 text-xs font-semibold uppercase tracking-wider mb-4"
+          >
+            <Sparkles className="w-3.5 h-3.5 text-purple-400" />
+            Built for Creative Roles
+          </motion.div>
+
           <motion.h2
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className={clsx('text-4xl', 'md:text-5xl', 'font-bold', 'text-white', 'mb-6')}
+            transition={{ delay: 0.1 }}
+            className="text-4xl md:text-6xl font-black text-white tracking-tight mb-4"
           >
-            The Ecosystem of <span className={clsx('text-transparent', 'bg-clip-text', 'bg-gradient-to-r', 'from-purple-400', 'to-pink-500')}>Creation</span>
+            The Ecosystem of <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 via-pink-400 to-pink-500">Creation</span>
           </motion.h2>
+
           <motion.p
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ delay: 0.1 }}
-            className={clsx('text-gray-400', 'max-w-2xl', 'mx-auto', 'text-lg', 'font-light')}
+            transition={{ delay: 0.2 }}
+            className="text-gray-400 max-w-2xl mx-auto text-base md:text-lg font-light"
           >
-            Modelstry is built for the makers. Whether you're in front of the lens or behind it, we bridge the gap.
+            Modelstry connects every pillar of visual creation. Whether you're in front of the lens or behind it, we bridge the gap.
           </motion.p>
         </div>
 
-        <div className={clsx('grid', 'grid-cols-1', 'md:grid-cols-3', 'gap-6', 'items-stretch')}>
+        {/* 4 Columns Grid Layout */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
           {features.map((feature, index) => (
-            <FeatureCard key={index} {...feature} delay={index * 0.2} />
+            <FeatureCard key={index} {...feature} delay={index * 0.15} />
           ))}
         </div>
       </div>
@@ -596,41 +537,7 @@ const FAQSection = () => {
   );
 };
 
-const Footer = () => {
-  return (
-    <footer className={clsx('bg-black', 'pt-16', 'md:pt-20', 'pb-12', 'px-6', 'border-t', 'border-white/5', 'relative', 'overflow-hidden')}>
-      <div className={clsx('absolute', 'top-0', 'left-1/2', '-translate-x-1/2', 'w-full', 'h-[1px]', 'bg-gradient-to-r', 'from-transparent', 'via-purple-500/50', 'to-transparent')} />
 
-      <div className={clsx('max-w-7xl', 'mx-auto', 'flex', 'flex-col', 'items-center', 'text-center')}>
-        <h2 className={clsx('text-5xl', 'md:text-7xl', 'font-black', 'text-white', 'mb-8', 'tracking-tighter')}>
-          Ready to <span className={clsx('text-transparent', 'bg-clip-text', 'bg-gradient-to-r', 'from-purple-400', 'to-pink-500')}>create?</span>
-        </h2>
-        <p className={clsx('text-xl', 'text-gray-400', 'font-light', 'mb-10', 'max-w-xl')}>
-          Join thousands of models, photographers, and videographers building the future of visual art together.
-        </p>
-        <button className={clsx('px-10', 'py-5', 'text-lg', 'font-bold', 'text-black', 'bg-white', 'rounded-full', 'hover:bg-gray-200', 'hover:scale-105', 'transition-all', 'duration-300', 'shadow-[0_0_40px_rgba(255,255,255,0.2)]', 'mb-32')}>
-          Download Modelstry
-        </button>
-
-        <div className={clsx('w-full', 'flex', 'flex-col', 'md:flex-row', 'justify-between', 'items-center', 'pt-8', 'border-t', 'border-white/10', 'text-sm', 'text-gray-500')}>
-          <div className={clsx('flex', 'items-center', 'gap-2', 'mb-4', 'md:mb-0', 'font-bold', 'text-gray-300')}>
-            <Sparkles className={clsx('w-4', 'h-4', 'text-purple-500')} />
-            Modelstry Inc.
-          </div>
-          <div className={clsx('flex', 'gap-6')}>
-            <a href="#" className={clsx('hover:text-white', 'transition-colors')}>Instagram</a>
-            <a href="#" className={clsx('hover:text-white', 'transition-colors')}>TikTok</a>
-            <a href="#" className={clsx('hover:text-white', 'transition-colors')}>Twitter</a>
-          </div>
-          <div className={clsx('flex', 'gap-6', 'mt-4', 'md:mt-0')}>
-            <a href="#" className={clsx('hover:text-white', 'transition-colors')}>Privacy Policy</a>
-            <a href="#" className={clsx('hover:text-white', 'transition-colors')}>Terms of Service</a>
-          </div>
-        </div>
-      </div>
-    </footer>
-  );
-};
 
 export default function ModelstryLandingPage() {
   return (
