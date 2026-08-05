@@ -73,7 +73,7 @@ export default function Navbar() {
         </div>
 
         <div className={clsx('hidden', 'md:flex', 'items-center', 'gap-4')}>
-          <button onClick={() => router.push('/register')} className={clsx('text-sm', 'font-medium', 'text-gray-300', 'hover:text-purple-400', 'transition-colors')}>Log In</button>
+          {/* <button onClick={() => router.push('/register')} className={clsx('text-sm', 'font-medium', 'text-gray-300', 'hover:text-purple-400', 'transition-colors')}>Log In</button> */}
 
           <div className={clsx('relative', 'group')}>
             {/* Gradient Border Effect */}
@@ -126,12 +126,12 @@ export default function Navbar() {
               transition={{ delay: 0.4 }}
               className={clsx('flex', 'flex-col', 'items-center', 'gap-6', 'mt-8', 'w-full', 'max-w-sm')}
             >
-              <button
+              {/* <button
                 onClick={() => { setIsMobileMenuOpen(false); router.push('/register'); }}
                 className={clsx('text-xl', 'font-medium', 'text-gray-300', 'hover:text-white', 'transition-colors')}
               >
                 Log In
-              </button>
+              </button> */}
               <div className={clsx('relative', 'group', 'w-full')}>
                 <div className={clsx('absolute', '-inset-[1px]', 'bg-gradient-to-r', 'from-purple-600', 'to-pink-500', 'rounded-full', 'blur-[2px]', 'opacity-70', 'group-hover:opacity-100', 'transition', 'duration-300')} />
                 <button

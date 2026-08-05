@@ -142,7 +142,7 @@ const FeatureCard = ({ number, title, description, badgeIcon: Icon, accentGradie
       <div className={clsx('absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r', accentGradient, 'opacity-40 group-hover:opacity-100 transition-opacity duration-500')} />
 
       {/* Large Background Watermark Number */}
-      <div className="absolute -top-3 -right-2 text-8xl font-black text-white/[0.03] group-hover:text-white/[0.07] select-none transition-colors duration-500 font-mono pointer-events-none">
+      <div className={clsx('absolute', '-top-3', '-right-2', 'text-8xl', 'font-black', 'text-white/[0.03]', 'group-hover:text-white/[0.07]', 'select-none', 'transition-colors', 'duration-500', 'font-mono', 'pointer-events-none')}>
         {number}
       </div>
 
@@ -151,26 +151,26 @@ const FeatureCard = ({ number, title, description, badgeIcon: Icon, accentGradie
 
       <div>
         {/* Role Icon Header */}
-        <div className="flex items-center justify-between mb-5 relative z-10">
-          <div className="p-3 rounded-2xl bg-white/[0.05] border border-white/10 text-white flex items-center justify-center shadow-inner group-hover:scale-110 transition-transform duration-300">
-            <Icon className="w-5 h-5 text-purple-400" />
+        <div className={clsx('flex', 'items-center', 'justify-between', 'mb-5', 'relative', 'z-10')}>
+          <div className={clsx('p-3', 'rounded-2xl', 'bg-white/[0.05]', 'border', 'border-white/10', 'text-white', 'flex', 'items-center', 'justify-center', 'shadow-inner', 'group-hover:scale-110', 'transition-transform', 'duration-300')}>
+            <Icon className={clsx('w-5', 'h-5', 'text-purple-400')} />
           </div>
-          <span className="text-xs font-mono text-gray-500 font-semibold uppercase tracking-wider">{number} / 04</span>
+          <span className={clsx('text-xs', 'font-mono', 'text-gray-500', 'font-semibold', 'uppercase', 'tracking-wider')}>{number} / 04</span>
         </div>
 
         {/* Title & Description */}
-        <h3 className="text-xl font-bold text-white mb-3 tracking-tight group-hover:text-purple-300 transition-colors">{title}</h3>
-        <p className="text-gray-400 text-sm leading-relaxed font-light mb-6 min-h-[60px]">{description}</p>
+        <h3 className={clsx('text-xl', 'font-bold', 'text-white', 'mb-3', 'tracking-tight', 'group-hover:text-purple-300', 'transition-colors')}>{title}</h3>
+        <p className={clsx('text-gray-400', 'text-sm', 'leading-relaxed', 'font-light', 'mb-6', 'min-h-[60px]')}>{description}</p>
       </div>
 
       {/* Perks List */}
-      <div className="pt-4 border-t border-white/5 relative z-10">
-        <div className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">Key Capabilities</div>
+      <div className={clsx('pt-4', 'border-t', 'border-white/5', 'relative', 'z-10')}>
+        <div className={clsx('text-xs', 'font-semibold', 'text-gray-500', 'uppercase', 'tracking-wider', 'mb-3')}>Key Capabilities</div>
         <ul className="space-y-2.5">
           {perks.map((perk: string, i: number) => (
-            <li key={i} className="flex items-start gap-2.5 text-xs text-gray-300">
-              <CheckCircle2 className="w-3.5 h-3.5 text-purple-400 shrink-0 mt-0.5" />
-              <span className="font-medium tracking-wide leading-snug">{perk}</span>
+            <li key={i} className={clsx('flex', 'items-start', 'gap-2.5', 'text-xs', 'text-gray-300')}>
+              <CheckCircle2 className={clsx('w-3.5', 'h-3.5', 'text-purple-400', 'shrink-0', 'mt-0.5')} />
+              <span className={clsx('font-medium', 'tracking-wide', 'leading-snug')}>{perk}</span>
             </li>
           ))}
         </ul>
@@ -248,19 +248,19 @@ const FeaturesSection = () => {
   ];
 
   return (
-    <section id="features" className="py-20 px-6 bg-[#0B0B0E] relative z-20 overflow-hidden">
+    <section id="features" className={clsx('py-20', 'px-6', 'bg-[#0B0B0E]', 'relative', 'z-20', 'overflow-hidden')}>
       {/* Subtle Ambient Light Gradient */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[400px] bg-purple-600/10 rounded-full blur-[140px] pointer-events-none" />
+      <div className={clsx('absolute', 'top-1/2', 'left-1/2', '-translate-x-1/2', '-translate-y-1/2', 'w-[800px]', 'h-[400px]', 'bg-purple-600/10', 'rounded-full', 'blur-[140px]', 'pointer-events-none')} />
 
-      <div className="max-w-7xl mx-auto relative z-10">
-        <div className="text-center mb-16">
+      <div className={clsx('max-w-7xl', 'mx-auto', 'relative', 'z-10')}>
+        <div className={clsx('text-center', 'mb-16')}>
           <motion.div
             initial={{ opacity: 0, y: 15 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-purple-500/10 border border-purple-500/20 text-purple-300 text-xs font-semibold uppercase tracking-wider mb-4"
+            className={clsx('inline-flex', 'items-center', 'gap-2', 'px-3.5', 'py-1.5', 'rounded-full', 'bg-purple-500/10', 'border', 'border-purple-500/20', 'text-purple-300', 'text-xs', 'font-semibold', 'uppercase', 'tracking-wider', 'mb-4')}
           >
-            <Sparkles className="w-3.5 h-3.5 text-purple-400" />
+            <Sparkles className={clsx('w-3.5', 'h-3.5', 'text-purple-400')} />
             Built for Creative Roles
           </motion.div>
 
@@ -269,9 +269,9 @@ const FeaturesSection = () => {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: 0.1 }}
-            className="text-4xl md:text-6xl font-black text-white tracking-tight mb-4"
+            className={clsx('text-4xl', 'md:text-6xl', 'font-black', 'text-white', 'tracking-tight', 'mb-4')}
           >
-            The Ecosystem of <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 via-pink-400 to-pink-500">Creation</span>
+            The Ecosystem of <span className={clsx('text-transparent', 'bg-clip-text', 'bg-gradient-to-r', 'from-purple-400', 'via-pink-400', 'to-pink-500')}>Creation</span>
           </motion.h2>
 
           <motion.p
@@ -279,14 +279,14 @@ const FeaturesSection = () => {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: 0.2 }}
-            className="text-gray-400 max-w-2xl mx-auto text-base md:text-lg font-light"
+            className={clsx('text-gray-400', 'max-w-2xl', 'mx-auto', 'text-base', 'md:text-lg', 'font-light')}
           >
             Modelstry connects every pillar of visual creation. Whether you're in front of the lens or behind it, we bridge the gap.
           </motion.p>
         </div>
 
         {/* 4 Columns Grid Layout */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
+        <div className={clsx('grid', 'grid-cols-1', 'md:grid-cols-2', 'lg:grid-cols-4', 'gap-6', 'items-stretch')}>
           {features.map((feature, index) => (
             <FeatureCard key={index} {...feature} delay={index * 0.15} />
           ))}
