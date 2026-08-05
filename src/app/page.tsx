@@ -7,6 +7,7 @@ import { Camera, Video, User, MapPin, Star, ChevronDown, Sparkles, Navigation, M
 import { useRouter } from 'next/navigation';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
+import PromoSection from '@/components/PromoSection';
 
 // --- Components ---
 
@@ -33,13 +34,15 @@ const HeroSection = () => {
         animate={{ opacity: 0.4 }}
         transition={{ duration: 1.5, ease: "easeInOut" }}
         style={{ scale: scaleBg }}
-        className={clsx('absolute', 'inset-0', 'z-0')}
+        className={clsx('absolute', 'inset-0', 'z-0', 'transform-gpu', 'will-change-transform')}
       >
         <div className={clsx('absolute', 'inset-0', 'bg-gradient-to-b', 'from-transparent', 'via-[#0F0F11]/80', 'to-[#0F0F11]', 'z-10')} />
         {/* Placeholder for an amazing background image */}
         <img
           src="https://images.unsplash.com/photo-1600096194534-95cf5ece04cf?q=80&w=2576&auto=format&fit=crop"
           alt="Creative Studio"
+          loading="eager"
+          decoding="async"
           className={clsx('w-full', 'h-full', 'object-cover', 'filter', 'contrast-125', 'saturate-50')}
         />
       </motion.div>
@@ -47,7 +50,7 @@ const HeroSection = () => {
       {/* Content */}
       <motion.div
         style={{ y: yText, opacity: opacityText }}
-        className={clsx('relative', 'z-10', 'text-center', 'px-4', 'max-w-4xl')}
+        className={clsx('relative', 'z-10', 'text-center', 'px-4', 'max-w-4xl', 'transform-gpu', 'will-change-transform')}
       >
         <motion.div
           initial="hidden"
@@ -131,7 +134,7 @@ const FeatureCard = ({ number, title, description, badgeIcon: Icon, accentGradie
       transition={{ duration: 0.6, delay }}
       whileHover={{ y: -6 }}
       className={clsx(
-        'group relative h-full bg-white/[0.02] backdrop-blur-2xl border border-white/10 rounded-3xl p-7 overflow-hidden transition-all duration-500 flex flex-col justify-between hover:shadow-2xl',
+        'group relative h-full bg-[#121217]/90 backdrop-blur-md border border-white/10 rounded-3xl p-7 overflow-hidden transition-all duration-300 flex flex-col justify-between hover:shadow-2xl transform-gpu',
         hoverBorderClass
       )}
     >
@@ -544,6 +547,7 @@ export default function ModelstryLandingPage() {
     <div className={clsx('bg-[#0F0F11]', 'min-h-screen', 'text-white', 'font-sans', 'selection:bg-purple-500/30')}>
       <Navbar />
       <HeroSection />
+      <PromoSection />
       <FeaturesSection />
       <MapSection />
       <FAQSection />

@@ -15,7 +15,7 @@ export default function Navbar() {
   const pathname = usePathname();
 
   useEffect(() => {
-    return scrollY.onChange((latest) => {
+    return scrollY.on("change", (latest) => {
       if (latest > 50) {
         setIsScrolled(true);
       } else {
@@ -25,10 +25,11 @@ export default function Navbar() {
   }, [scrollY]);
 
   const navLinks = [
+    { name: 'App Preview', href: '/#promo' },
     { name: 'Features', href: '/#features' },
     { name: 'How it Works', href: '/#discovery' },
     { name: 'FAQ', href: '/#faq' },
-    { name: 'Support', href: '/support' },
+    // { name: 'Support', href: '/support' },
   ];
 
   return (
@@ -125,16 +126,16 @@ export default function Navbar() {
               transition={{ delay: 0.4 }}
               className={clsx('flex', 'flex-col', 'items-center', 'gap-6', 'mt-8', 'w-full', 'max-w-sm')}
             >
-              <button 
-                onClick={() => { setIsMobileMenuOpen(false); router.push('/register'); }} 
+              <button
+                onClick={() => { setIsMobileMenuOpen(false); router.push('/register'); }}
                 className={clsx('text-xl', 'font-medium', 'text-gray-300', 'hover:text-white', 'transition-colors')}
               >
                 Log In
               </button>
               <div className={clsx('relative', 'group', 'w-full')}>
                 <div className={clsx('absolute', '-inset-[1px]', 'bg-gradient-to-r', 'from-purple-600', 'to-pink-500', 'rounded-full', 'blur-[2px]', 'opacity-70', 'group-hover:opacity-100', 'transition', 'duration-300')} />
-                <button 
-                  onClick={() => { setIsMobileMenuOpen(false); router.push('/register'); }} 
+                <button
+                  onClick={() => { setIsMobileMenuOpen(false); router.push('/register'); }}
                   className={clsx('relative', 'w-full', 'px-6', 'py-4', 'text-lg', 'font-semibold', 'text-white', 'bg-black', 'rounded-full', 'transition-all', 'duration-300')}
                 >
                   Join Waitlist

@@ -21,7 +21,7 @@ export default function Footer() {
         <p className={clsx('text-lg', 'text-gray-400', 'font-light', 'mb-8', 'max-w-xl')}>
           Join thousands of models, photographers, and videographers building the future of visual art together.
         </p>
-        <button 
+        <button
           onClick={() => router.push('/register')}
           className={clsx('px-8', 'py-4', 'text-base', 'font-bold', 'text-black', 'bg-white', 'rounded-full', 'hover:bg-gray-200', 'hover:scale-105', 'transition-all', 'duration-300', 'shadow-[0_0_40px_rgba(255,255,255,0.2)]', 'mb-20')}
         >
@@ -31,7 +31,7 @@ export default function Footer() {
         <div className={clsx('w-full', 'flex', 'flex-col', 'md:flex-row', 'justify-between', 'items-center', 'pt-8', 'border-t', 'border-white/10', 'text-sm', 'text-gray-400', 'gap-6')}>
           <div className={clsx('flex', 'items-center', 'gap-2', 'font-bold', 'text-gray-200')}>
             <Sparkles className={clsx('w-4', 'h-4', 'text-purple-500')} />
-            Modelstry Inc. © {new Date().getFullYear()}
+            Modelstry © {new Date().getFullYear()}
           </div>
 
           <div className={clsx('flex', 'flex-wrap', 'justify-center', 'gap-6')}>

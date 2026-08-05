@@ -3,8 +3,10 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useRouter } from 'next/navigation';
-import { Sparkles, ChevronDown, CheckCircle2, ArrowLeft, Loader2 } from 'lucide-react';
+import { Sparkles, ChevronDown, CheckCircle2, ArrowLeft, Loader2, AlertCircle } from 'lucide-react';
 import clsx from 'clsx';
+
+import { submitWaitlistRegistration } from '@/lib/firebase';
 
 const US_STATES = [
   'California', 'New York', 'Texas', 'Florida', 'Illinois', 
@@ -32,6 +34,7 @@ export default function RegisterPage() {
   
   const [isStateDropdownOpen, setIsStateDropdownOpen] = useState(false);
   const [status, setStatus] = useState<'idle' | 'loading' | 'success'>('idle');
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   // Phone number formatter
   const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -47,18 +50,28 @@ export default function RegisterPage() {
       }
     }
     setFormData({ ...formData, phone: formatted });
+    if (errorMessage) setErrorMessage(null);
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (status !== 'idle') return;
+    if (status === 'loading') return;
 
+    setErrorMessage(null);
     setStatus('loading');
     
-    // Simulate API call
-    setTimeout(() => {
+    try {
+      await submitWaitlistRegistration(formData);
       setStatus('success');
-    }, 2000);
+    } catch (err: any) {
+      console.error("Firestore submission error:", err);
+      setStatus('idle');
+      if (err.message && (err.message.includes("already registered") || err.code === "PHONE_ALREADY_EXISTS")) {
+        setErrorMessage("This phone number is already registered on the waitlist.");
+      } else {
+        setErrorMessage(err.message || "An error occurred while submitting your registration. Please try again.");
+      }
+    }
   };
 
   useEffect(() => {
@@ -125,12 +138,24 @@ export default function RegisterPage() {
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 onSubmit={handleSubmit}
-                className="space-y-8"
+                className="space-y-6"
               >
-                <div className="text-center mb-6">
+                <div className="text-center mb-4">
                   <h1 className="text-2xl font-bold text-white mb-1">Claim Your Spot</h1>
                   <p className="text-gray-400 text-xs">Join the exclusive network of top creatives.</p>
                 </div>
+
+                {/* Error Banner */}
+                {errorMessage && (
+                  <motion.div
+                    initial={{ opacity: 0, y: -10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="p-3.5 rounded-xl bg-red-500/15 border border-red-500/30 text-red-300 text-xs flex items-start gap-2.5 shadow-lg"
+                  >
+                    <AlertCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
+                    <span className="font-medium leading-relaxed">{errorMessage}</span>
+                  </motion.div>
+                )}
 
                 {/* Floating Label Input - Full Name */}
                 <div className="relative group">
