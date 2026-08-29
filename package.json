@@ -1,5 +1,6 @@
 {
-  "name": "dark-theme-app",
+  "name": "modelstry",
+  "description": "Modelstry — The Exclusive Network for Creatives",
   "version": "0.1.0",
   "private": true,
   "scripts": {

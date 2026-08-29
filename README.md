@@ -1,4 +1,6 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Modelstry — The Exclusive Network for Creatives
+
+Modelstry connects models, photographers, videographers, and creative agencies to swipe, match, network, and build visual art together.
 
 ## Getting Started
 
