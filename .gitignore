@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local backend secrets, venv, and generated spreadsheets
+/local-backend/.venv/
+/local-backend/serviceAccountKey.json
+/local-backend/*.xlsx
+*.xlsx
