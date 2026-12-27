@@ -1,17 +1,14 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useRouter } from 'next/navigation';
-import { Sparkles, ChevronDown, CheckCircle2, ArrowLeft, Loader2, AlertCircle } from 'lucide-react';
+import { Sparkles, CheckCircle2, ArrowLeft, Loader2, AlertCircle } from 'lucide-react';
 import clsx from 'clsx';
 
 import { submitWaitlistRegistration } from '@/lib/firebase';
-
-const US_STATES = [
-  'California', 'New York', 'Texas', 'Florida', 'Illinois', 
-  'Pennsylvania', 'Ohio', 'Georgia', 'North Carolina', 'Michigan'
-]; // Shortened list for demo, ideally 50 states.
+import { US_STATES } from '@/data/usStates';
+import { SearchableSelect } from '@/components/SearchableSelect';
 
 const HEAR_ABOUT_OPTIONS = [
   'Friends / Word of Mouth',
@@ -23,18 +20,75 @@ const HEAR_ABOUT_OPTIONS = [
 
 export default function RegisterPage() {
   const router = useRouter();
-  
+
   const [formData, setFormData] = useState({
     fullName: '',
     phone: '',
     state: '',
+    city: '',
     instagram: '',
     hearAbout: ''
   });
-  
-  const [isStateDropdownOpen, setIsStateDropdownOpen] = useState(false);
+
+  const [cities, setCities] = useState<string[]>([]);
+  const [isLoadingCities, setIsLoadingCities] = useState(false);
+  const citiesCacheRef = useRef<Record<string, string[]>>({});
+  const stateNames = useMemo(() => US_STATES.map((s) => s.name), []);
+  const stateCodeByName = useMemo(
+    () => new Map(US_STATES.map((s) => [s.name, s.code])),
+    []
+  );
   const [status, setStatus] = useState<'idle' | 'loading' | 'success'>('idle');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  // Lazy-load cities for the selected state
+  useEffect(() => {
+    if (!formData.state) {
+      setCities([]);
+      setIsLoadingCities(false);
+      return;
+    }
+
+    const code = stateCodeByName.get(formData.state);
+    if (!code) {
+      setCities([]);
+      return;
+    }
+
+    const cached = citiesCacheRef.current[code];
+    if (cached) {
+      setCities(cached);
+      setIsLoadingCities(false);
+      return;
+    }
+
+    let cancelled = false;
+    setIsLoadingCities(true);
+    setCities([]);
+
+    fetch(`/data/us-cities/${code}.json`)
+      .then((res) => {
+        if (!res.ok) throw new Error(`Failed to load cities for ${formData.state}`);
+        return res.json() as Promise<string[]>;
+      })
+      .then((data) => {
+        if (cancelled) return;
+        citiesCacheRef.current[code] = data;
+        setCities(data);
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        console.error('Error loading cities:', err);
+        setCities([]);
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoadingCities(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [formData.state, stateCodeByName]);
 
   // Phone number formatter
   const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -57,9 +111,19 @@ export default function RegisterPage() {
     e.preventDefault();
     if (status === 'loading') return;
 
+    if (!formData.state) {
+      setErrorMessage("Please select your state.");
+      return;
+    }
+
+    if (!formData.city) {
+      setErrorMessage("Please select your city.");
+      return;
+    }
+
     setErrorMessage(null);
     setStatus('loading');
-    
+
     try {
       await submitWaitlistRegistration(formData);
       setStatus('success');
@@ -85,36 +149,36 @@ export default function RegisterPage() {
   }, [status, router]);
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a] flex flex-col items-center justify-center p-4 relative overflow-hidden font-sans selection:bg-white/30 text-white">
+    <div className={clsx('min-h-screen', 'bg-[#0a0a0a]', 'flex', 'flex-col', 'items-center', 'justify-center', 'p-4', 'relative', 'overflow-hidden', 'font-sans', 'selection:bg-white/30', 'text-white')}>
       {/* Subtle Background Glow */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-white/[0.02] rounded-full blur-[120px] pointer-events-none" />
+      <div className={clsx('absolute', 'top-1/2', 'left-1/2', '-translate-x-1/2', '-translate-y-1/2', 'w-[800px]', 'h-[800px]', 'bg-white/[0.02]', 'rounded-full', 'blur-[120px]', 'pointer-events-none')} />
 
       {/* Back Button */}
-      <button 
+      <button
         onClick={() => router.push('/')}
-        className="absolute top-8 left-8 flex items-center gap-2 text-sm font-medium text-gray-400 hover:text-white transition-colors group z-20"
+        className={clsx('absolute', 'top-8', 'left-8', 'flex', 'items-center', 'gap-2', 'text-sm', 'font-medium', 'text-gray-400', 'hover:text-white', 'transition-colors', 'group', 'z-20')}
       >
-        <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
+        <ArrowLeft className={clsx('w-4', 'h-4', 'group-hover:-translate-x-1', 'transition-transform')} />
         Back to Home
       </button>
 
       {/* Main Container */}
-      <motion.div 
+      <motion.div
         initial={{ opacity: 0, y: 30 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.8, ease: "easeOut" }}
-        className="w-full max-w-md relative z-10"
+        className={clsx('w-full', 'max-w-md', 'relative', 'z-10')}
       >
         {/* Logo */}
-        <div className="flex justify-center mb-6">
-          <div className="text-2xl font-black tracking-tighter text-white flex items-center gap-2">
-            <Sparkles className="w-6 h-6 text-white" />
+        <div className={clsx('flex', 'justify-center', 'mb-6')}>
+          <div className={clsx('text-2xl', 'font-black', 'tracking-tighter', 'text-white', 'flex', 'items-center', 'gap-2')}>
+            <Sparkles className={clsx('w-6', 'h-6', 'text-white')} />
             Modelstry
           </div>
         </div>
 
         {/* Form Card */}
-        <div className="bg-white/[0.03] backdrop-blur-xl border border-white/10 rounded-2xl p-6 md:p-8 relative overflow-hidden">
+        <div className={clsx('bg-white/[0.03]', 'backdrop-blur-xl', 'border', 'border-white/10', 'rounded-2xl', 'p-6', 'md:p-8', 'relative', 'overflow-hidden')}>
           <AnimatePresence mode="wait">
             {status === 'success' ? (
               <motion.div
@@ -122,14 +186,14 @@ export default function RegisterPage() {
                 initial={{ opacity: 0, scale: 0.9 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.9 }}
-                className="flex flex-col items-center justify-center py-16 text-center"
+                className={clsx('flex', 'flex-col', 'items-center', 'justify-center', 'py-16', 'text-center')}
               >
-                <div className="w-20 h-20 bg-green-500/20 rounded-full flex items-center justify-center mb-6">
-                  <CheckCircle2 className="w-10 h-10 text-green-400" />
+                <div className={clsx('w-20', 'h-20', 'bg-green-500/20', 'rounded-full', 'flex', 'items-center', 'justify-center', 'mb-6')}>
+                  <CheckCircle2 className={clsx('w-10', 'h-10', 'text-green-400')} />
                 </div>
-                <h2 className="text-3xl font-bold text-white mb-3">You're on the list!</h2>
+                <h2 className={clsx('text-3xl', 'font-bold', 'text-white', 'mb-3')}>You're on the list!</h2>
                 <p className="text-gray-400">Keep an eye on your inbox. We'll notify you when Modelstry launches in your area.</p>
-                <p className="text-sm text-gray-500 mt-8 animate-pulse">Redirecting back home...</p>
+                <p className={clsx('text-sm', 'text-gray-500', 'mt-8', 'animate-pulse')}>Redirecting back home...</p>
               </motion.div>
             ) : (
               <motion.form
@@ -140,9 +204,9 @@ export default function RegisterPage() {
                 onSubmit={handleSubmit}
                 className="space-y-6"
               >
-                <div className="text-center mb-4">
-                  <h1 className="text-2xl font-bold text-white mb-1">Claim Your Spot</h1>
-                  <p className="text-gray-400 text-xs">Join the exclusive network of top creatives.</p>
+                <div className={clsx('text-center', 'mb-4')}>
+                  <h1 className={clsx('text-2xl', 'font-bold', 'text-white', 'mb-1')}>Claim Your Spot</h1>
+                  <p className={clsx('text-gray-400', 'text-xs')}>Join the exclusive network of top creatives.</p>
                 </div>
 
                 {/* Error Banner */}
@@ -150,113 +214,105 @@ export default function RegisterPage() {
                   <motion.div
                     initial={{ opacity: 0, y: -10 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className="p-3.5 rounded-xl bg-red-500/15 border border-red-500/30 text-red-300 text-xs flex items-start gap-2.5 shadow-lg"
+                    className={clsx('p-3.5', 'rounded-xl', 'bg-red-500/15', 'border', 'border-red-500/30', 'text-red-300', 'text-xs', 'flex', 'items-start', 'gap-2.5', 'shadow-lg')}
                   >
-                    <AlertCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
-                    <span className="font-medium leading-relaxed">{errorMessage}</span>
+                    <AlertCircle className={clsx('w-4', 'h-4', 'text-red-400', 'shrink-0', 'mt-0.5')} />
+                    <span className={clsx('font-medium', 'leading-relaxed')}>{errorMessage}</span>
                   </motion.div>
                 )}
 
                 {/* Floating Label Input - Full Name */}
-                <div className="relative group">
-                  <input 
-                    type="text" 
+                <div className={clsx('relative', 'group')}>
+                  <input
+                    type="text"
                     id="fullName"
                     required
                     value={formData.fullName}
-                    onChange={(e) => setFormData({...formData, fullName: e.target.value})}
-                    className="block w-full h-12 px-4 pt-4 pb-1 text-sm text-white bg-white/5 border border-white/10 rounded-xl appearance-none focus:outline-none focus:ring-1 focus:ring-white/30 focus:border-transparent focus:bg-white/10 transition-all peer"
+                    onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
+                    className={clsx('block', 'w-full', 'h-12', 'px-4', 'pt-4', 'pb-1', 'text-sm', 'text-white', 'bg-white/5', 'border', 'border-white/10', 'rounded-xl', 'appearance-none', 'focus:outline-none', 'focus:ring-1', 'focus:ring-white/30', 'focus:border-transparent', 'focus:bg-white/10', 'transition-all', 'peer')}
                     placeholder=" "
                   />
-                  <label 
+                  <label
                     htmlFor="fullName"
-                    className="absolute text-sm text-gray-400 duration-300 transform -translate-y-2.5 scale-75 top-4 z-10 origin-[0] left-4 peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-2.5 peer-focus:text-white"
+                    className={clsx('absolute', 'text-sm', 'text-gray-400', 'duration-300', 'transform', '-translate-y-2.5', 'scale-75', 'top-4', 'z-10', 'origin-[0]', 'left-4', 'peer-placeholder-shown:scale-100', 'peer-placeholder-shown:translate-y-0', 'peer-focus:scale-75', 'peer-focus:-translate-y-2.5', 'peer-focus:text-white')}
                   >
                     Full Name
                   </label>
                 </div>
 
-                {/* Grid for Phone and State */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {/* Phone Input */}
-                  <div className="relative group">
-                    <input 
-                      type="tel" 
-                      id="phone"
-                      required
-                      value={formData.phone}
-                      onChange={handlePhoneChange}
-                      className="block w-full h-12 px-4 pt-4 pb-1 text-sm text-white bg-white/5 border border-white/10 rounded-xl appearance-none focus:outline-none focus:ring-1 focus:ring-white/30 focus:border-transparent focus:bg-white/10 transition-all peer"
-                      placeholder=" "
-                    />
-                    <label 
-                      htmlFor="phone"
-                      className="absolute text-sm text-gray-400 duration-300 transform -translate-y-2.5 scale-75 top-4 z-10 origin-[0] left-4 peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-2.5 peer-focus:text-white"
-                    >
-                      Phone Number
-                    </label>
-                  </div>
+                {/* Phone Input */}
+                <div className={clsx('relative', 'group')}>
+                  <input
+                    type="tel"
+                    id="phone"
+                    required
+                    value={formData.phone}
+                    onChange={handlePhoneChange}
+                    className={clsx('block', 'w-full', 'h-12', 'px-4', 'pt-4', 'pb-1', 'text-sm', 'text-white', 'bg-white/5', 'border', 'border-white/10', 'rounded-xl', 'appearance-none', 'focus:outline-none', 'focus:ring-1', 'focus:ring-white/30', 'focus:border-transparent', 'focus:bg-white/10', 'transition-all', 'peer')}
+                    placeholder=" "
+                  />
+                  <label
+                    htmlFor="phone"
+                    className={clsx('absolute', 'text-sm', 'text-gray-400', 'duration-300', 'transform', '-translate-y-2.5', 'scale-75', 'top-4', 'z-10', 'origin-[0]', 'left-4', 'peer-placeholder-shown:scale-100', 'peer-placeholder-shown:translate-y-0', 'peer-focus:scale-75', 'peer-focus:-translate-y-2.5', 'peer-focus:text-white')}
+                  >
+                    Phone Number
+                  </label>
+                </div>
 
-                  {/* Custom State Dropdown */}
-                  <div className="relative">
-                    <div 
-                      className={clsx(
-                        "block w-full h-12 px-4 flex items-center justify-between text-sm text-white bg-white/5 border rounded-xl cursor-pointer transition-all",
-                        isStateDropdownOpen ? "border-white/30 ring-1 ring-white/30 bg-white/10" : "border-white/10 hover:bg-white/10"
-                      )}
-                      onClick={() => setIsStateDropdownOpen(!isStateDropdownOpen)}
-                    >
-                      <span className={formData.state ? "text-white" : "text-gray-400"}>
-                        {formData.state || "Select State"}
-                      </span>
-                      <motion.div animate={{ rotate: isStateDropdownOpen ? 180 : 0 }}>
-                        <ChevronDown className="w-4 h-4 text-gray-400" />
-                      </motion.div>
-                    </div>
-                    
-                    <AnimatePresence>
-                      {isStateDropdownOpen && (
-                        <motion.div 
-                          initial={{ opacity: 0, y: 10 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          exit={{ opacity: 0, y: 10 }}
-                          className="absolute top-full left-0 right-0 mt-2 bg-[#1A1A1E] border border-white/10 rounded-xl shadow-2xl z-30 max-h-48 overflow-y-auto overflow-hidden custom-scrollbar"
-                        >
-                          {US_STATES.map((state) => (
-                            <div 
-                              key={state}
-                              className="px-4 py-3 hover:bg-white/10 cursor-pointer text-gray-300 hover:text-white transition-colors"
-                              onClick={() => {
-                                setFormData({...formData, state});
-                                setIsStateDropdownOpen(false);
-                              }}
-                            >
-                              {state}
-                            </div>
-                          ))}
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-                  </div>
+                {/* Grid for State and City */}
+                <div className={clsx('grid', 'grid-cols-1', 'md:grid-cols-2', 'gap-4')}>
+                  {/* Searchable State Dropdown */}
+                  <SearchableSelect
+                    id="state"
+                    value={formData.state}
+                    options={stateNames}
+                    placeholder="Select State"
+                    searchPlaceholder="Search state..."
+                    emptyMessage="No matching state"
+                    onChange={(selectedState) => {
+                      setFormData((prev) => ({
+                        ...prev,
+                        state: selectedState,
+                        city: prev.state === selectedState ? prev.city : ''
+                      }));
+                      if (errorMessage) setErrorMessage(null);
+                    }}
+                  />
+
+                  {/* Searchable City Dropdown */}
+                  <SearchableSelect
+                    id="city"
+                    value={formData.city}
+                    options={cities}
+                    placeholder={formData.state ? "Select City" : "Select State First"}
+                    searchPlaceholder="Search city..."
+                    emptyMessage="No matching city"
+                    disabled={!formData.state}
+                    isLoading={isLoadingCities}
+                    onChange={(selectedCity) => {
+                      setFormData((prev) => ({ ...prev, city: selectedCity }));
+                      if (errorMessage) setErrorMessage(null);
+                    }}
+                  />
                 </div>
 
                 {/* Floating Label Input - Instagram ID */}
-                <div className="relative group">
-                  <input 
-                    type="text" 
+                <div className={clsx('relative', 'group')}>
+                  <input
+                    type="text"
                     id="instagram"
                     required
                     value={formData.instagram}
                     onChange={(e) => {
                       const val = e.target.value;
-                      setFormData({...formData, instagram: val.startsWith('@') || val === '' ? val : '@' + val});
+                      setFormData({ ...formData, instagram: val.startsWith('@') || val === '' ? val : '@' + val });
                     }}
-                    className="block w-full h-12 px-4 pt-4 pb-1 text-sm text-white bg-white/5 border border-white/10 rounded-xl appearance-none focus:outline-none focus:ring-1 focus:ring-white/30 focus:border-transparent focus:bg-white/10 transition-all peer"
+                    className={clsx('block', 'w-full', 'h-12', 'px-4', 'pt-4', 'pb-1', 'text-sm', 'text-white', 'bg-white/5', 'border', 'border-white/10', 'rounded-xl', 'appearance-none', 'focus:outline-none', 'focus:ring-1', 'focus:ring-white/30', 'focus:border-transparent', 'focus:bg-white/10', 'transition-all', 'peer')}
                     placeholder=" "
                   />
-                  <label 
+                  <label
                     htmlFor="instagram"
-                    className="absolute text-sm text-gray-400 duration-300 transform -translate-y-2.5 scale-75 top-4 z-10 origin-[0] left-4 peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-2.5 peer-focus:text-white"
+                    className={clsx('absolute', 'text-sm', 'text-gray-400', 'duration-300', 'transform', '-translate-y-2.5', 'scale-75', 'top-4', 'z-10', 'origin-[0]', 'left-4', 'peer-placeholder-shown:scale-100', 'peer-placeholder-shown:translate-y-0', 'peer-focus:scale-75', 'peer-focus:-translate-y-2.5', 'peer-focus:text-white')}
                   >
                     Instagram Handle
                   </label>
@@ -264,19 +320,19 @@ export default function RegisterPage() {
 
                 {/* Custom Pills */}
                 <div>
-                  <label className="block text-xs font-medium text-gray-400 mb-3">How did you hear about us?</label>
-                  <div className="flex flex-wrap gap-2">
+                  <label className={clsx('block', 'text-xs', 'font-medium', 'text-gray-400', 'mb-3')}>How did you hear about us?</label>
+                  <div className={clsx('flex', 'flex-wrap', 'gap-2')}>
                     {HEAR_ABOUT_OPTIONS.map((option) => {
                       const isSelected = formData.hearAbout === option;
                       return (
                         <button
                           key={option}
                           type="button"
-                          onClick={() => setFormData({...formData, hearAbout: option})}
+                          onClick={() => setFormData({ ...formData, hearAbout: option })}
                           className={clsx(
                             "px-3 py-1.5 text-xs rounded-full transition-all duration-300 border",
-                            isSelected 
-                              ? "bg-white text-black border-white" 
+                            isSelected
+                              ? "bg-white text-black border-white"
                               : "bg-white/5 border-white/10 text-gray-400 hover:bg-white/10 hover:text-white"
                           )}
                         >
@@ -289,15 +345,15 @@ export default function RegisterPage() {
 
                 {/* Submit Button */}
                 <div className="pt-2">
-                  <button 
+                  <button
                     type="submit"
                     disabled={status === 'loading'}
-                    className="w-full h-12 bg-white text-black text-sm font-medium rounded-full hover:bg-gray-200 hover:scale-[0.98] transition-all flex items-center justify-center disabled:bg-white/50 disabled:scale-100"
+                    className={clsx('w-full', 'h-12', 'bg-white', 'text-black', 'text-sm', 'font-medium', 'rounded-full', 'hover:bg-gray-200', 'hover:scale-[0.98]', 'transition-all', 'flex', 'items-center', 'justify-center', 'disabled:bg-white/50', 'disabled:scale-100')}
                   >
                     {status === 'loading' ? (
-                      <Loader2 className="w-5 h-5 animate-spin text-black" />
+                      <Loader2 className={clsx('w-5', 'h-5', 'animate-spin', 'text-black')} />
                     ) : (
-                      "Join the Waitlist"
+                      "Join the Waitlist & Pre download"
                     )}
                   </button>
                 </div>
@@ -307,12 +363,12 @@ export default function RegisterPage() {
         </div>
 
         {/* Footer Legal Links */}
-        <div className="mt-6 text-center text-xs text-gray-500 flex justify-center gap-4">
-          <a href="/privacy" className="hover:text-gray-300 transition-colors underline underline-offset-4">Privacy Policy</a>
+        <div className={clsx('mt-6', 'text-center', 'text-xs', 'text-gray-500', 'flex', 'justify-center', 'gap-4')}>
+          <a href="/privacy" className={clsx('hover:text-gray-300', 'transition-colors', 'underline', 'underline-offset-4')}>Privacy Policy</a>
           <span>•</span>
-          <a href="/terms" className="hover:text-gray-300 transition-colors underline underline-offset-4">Terms of Use</a>
+          <a href="/terms" className={clsx('hover:text-gray-300', 'transition-colors', 'underline', 'underline-offset-4')}>Terms of Use</a>
           <span>•</span>
-          <a href="/support" className="hover:text-gray-300 transition-colors underline underline-offset-4">Support</a>
+          <a href="/support" className={clsx('hover:text-gray-300', 'transition-colors', 'underline', 'underline-offset-4')}>Support</a>
         </div>
       </motion.div>
     </div>

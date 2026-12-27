@@ -35,9 +35,8 @@ export default function Footer() {
           </div>
 
           <div className={clsx('flex', 'flex-wrap', 'justify-center', 'gap-6')}>
-            <a href="https://instagram.com" target="_blank" rel="noreferrer" className={clsx('hover:text-purple-400', 'transition-colors')}>Instagram</a>
+            <a href="https://instagram.com/modelstryapp" target="_blank" rel="noreferrer" className={clsx('hover:text-purple-400', 'transition-colors')}>Instagram</a>
             <a href="https://tiktok.com" target="_blank" rel="noreferrer" className={clsx('hover:text-purple-400', 'transition-colors')}>TikTok</a>
-            <a href="https://twitter.com" target="_blank" rel="noreferrer" className={clsx('hover:text-purple-400', 'transition-colors')}>Twitter</a>
           </div>
 
           <div className={clsx('flex', 'flex-wrap', 'justify-center', 'gap-6', 'text-sm')}>

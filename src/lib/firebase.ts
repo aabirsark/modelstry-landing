@@ -21,6 +21,7 @@ export interface WaitlistSubmissionData {
   fullName: string;
   phone: string;
   state: string;
+  city: string;
   instagram: string;
   hearAbout: string;
 }
@@ -52,6 +53,7 @@ export async function submitWaitlistRegistration(data: WaitlistSubmissionData) {
       fullName: data.fullName.trim(),
       phone: cleanPhone,
       state: data.state,
+      city: data.city,
       instagram: data.instagram.trim(),
       hearAbout: data.hearAbout,
       createdAt: serverTimestamp(),
