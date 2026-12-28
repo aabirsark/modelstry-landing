@@ -221,7 +221,7 @@ export default function RegisterPage() {
                   </motion.div>
                 )}
 
-                {/* Floating Label Input - Full Name */}
+                {/* Floating Label Input - Name */}
                 <div className={clsx('relative', 'group')}>
                   <input
                     type="text"
@@ -236,27 +236,32 @@ export default function RegisterPage() {
                     htmlFor="fullName"
                     className={clsx('absolute', 'text-sm', 'text-gray-400', 'duration-300', 'transform', '-translate-y-2.5', 'scale-75', 'top-4', 'z-10', 'origin-[0]', 'left-4', 'peer-placeholder-shown:scale-100', 'peer-placeholder-shown:translate-y-0', 'peer-focus:scale-75', 'peer-focus:-translate-y-2.5', 'peer-focus:text-white')}
                   >
-                    Full Name
+                    Name
                   </label>
                 </div>
 
                 {/* Phone Input */}
-                <div className={clsx('relative', 'group')}>
-                  <input
-                    type="tel"
-                    id="phone"
-                    required
-                    value={formData.phone}
-                    onChange={handlePhoneChange}
-                    className={clsx('block', 'w-full', 'h-12', 'px-4', 'pt-4', 'pb-1', 'text-sm', 'text-white', 'bg-white/5', 'border', 'border-white/10', 'rounded-xl', 'appearance-none', 'focus:outline-none', 'focus:ring-1', 'focus:ring-white/30', 'focus:border-transparent', 'focus:bg-white/10', 'transition-all', 'peer')}
-                    placeholder=" "
-                  />
-                  <label
-                    htmlFor="phone"
-                    className={clsx('absolute', 'text-sm', 'text-gray-400', 'duration-300', 'transform', '-translate-y-2.5', 'scale-75', 'top-4', 'z-10', 'origin-[0]', 'left-4', 'peer-placeholder-shown:scale-100', 'peer-placeholder-shown:translate-y-0', 'peer-focus:scale-75', 'peer-focus:-translate-y-2.5', 'peer-focus:text-white')}
-                  >
-                    Phone Number
-                  </label>
+                <div>
+                  <div className={clsx('relative', 'group')}>
+                    <input
+                      type="tel"
+                      id="phone"
+                      required
+                      value={formData.phone}
+                      onChange={handlePhoneChange}
+                      className={clsx('block', 'w-full', 'h-12', 'px-4', 'pt-4', 'pb-1', 'text-sm', 'text-white', 'bg-white/5', 'border', 'border-white/10', 'rounded-xl', 'appearance-none', 'focus:outline-none', 'focus:ring-1', 'focus:ring-white/30', 'focus:border-transparent', 'focus:bg-white/10', 'transition-all', 'peer')}
+                      placeholder=" "
+                    />
+                    <label
+                      htmlFor="phone"
+                      className={clsx('absolute', 'text-sm', 'text-gray-400', 'duration-300', 'transform', '-translate-y-2.5', 'scale-75', 'top-4', 'z-10', 'origin-[0]', 'left-4', 'peer-placeholder-shown:scale-100', 'peer-placeholder-shown:translate-y-0', 'peer-focus:scale-75', 'peer-focus:-translate-y-2.5', 'peer-focus:text-white')}
+                    >
+                      Phone Number
+                    </label>
+                  </div>
+                  <p className={clsx('mt-1.5', 'px-1', 'text-[11px]', 'leading-relaxed', 'text-gray-400')}>
+                    Phone number is used to notify you when Modelstry is launched to download in case you don&apos;t pre-download.
+                  </p>
                 </div>
 
                 {/* Grid for State and City */}
