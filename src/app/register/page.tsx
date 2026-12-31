@@ -10,6 +10,8 @@ import { submitWaitlistRegistration } from '@/lib/firebase';
 import { US_STATES } from '@/data/usStates';
 import { SearchableSelect } from '@/components/SearchableSelect';
 
+const APP_STORE_URL = 'https://apps.apple.com/us/app/modelstry/id6757433561';
+
 const HEAR_ABOUT_OPTIONS = [
   'Friends / Word of Mouth',
   'Social Media Ad (Instagram/TikTok)',
@@ -23,6 +25,7 @@ export default function RegisterPage() {
 
   const [formData, setFormData] = useState({
     fullName: '',
+    email: '',
     phone: '',
     state: '',
     city: '',
@@ -40,6 +43,34 @@ export default function RegisterPage() {
   );
   const [status, setStatus] = useState<'idle' | 'loading' | 'success'>('idle');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  const completionSteps = useMemo(() => {
+    const digits = formData.phone.replace(/\D/g, '');
+    const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim());
+    const instagramValid = formData.instagram.replace(/^@/, '').trim().length > 0;
+    return [
+      { key: 'name', label: 'Name', done: formData.fullName.trim().length > 0 },
+      { key: 'email', label: 'Email', done: emailValid },
+      { key: 'phone', label: 'Phone', done: digits.length >= 10 },
+      { key: 'state', label: 'State', done: formData.state.length > 0 },
+      { key: 'city', label: 'City', done: formData.city.length > 0 },
+      { key: 'instagram', label: 'Instagram', done: instagramValid },
+      { key: 'hearAbout', label: 'Source', done: formData.hearAbout.length > 0 },
+    ];
+  }, [formData]);
+
+  const completedCount = useMemo(
+    () => completionSteps.filter((step) => step.done).length,
+    [completionSteps]
+  );
+  const completionPercent = Math.round((completedCount / completionSteps.length) * 100);
+  const progressMessage = useMemo(() => {
+    if (completionPercent === 0) return "Let's get started";
+    if (completionPercent < 40) return 'Nice start';
+    if (completionPercent < 70) return 'Halfway there';
+    if (completionPercent < 100) return 'Almost done';
+    return 'All set — ready to launch!';
+  }, [completionPercent]);
 
   // Lazy-load cities for the selected state
   useEffect(() => {
@@ -127,6 +158,7 @@ export default function RegisterPage() {
     try {
       await submitWaitlistRegistration(formData);
       setStatus('success');
+      window.location.assign(APP_STORE_URL);
     } catch (err: any) {
       console.error("Firestore submission error:", err);
       setStatus('idle');
@@ -137,16 +169,6 @@ export default function RegisterPage() {
       }
     }
   };
-
-  useEffect(() => {
-    let timeout: NodeJS.Timeout;
-    if (status === 'success') {
-      timeout = setTimeout(() => {
-        router.push('/');
-      }, 3000);
-    }
-    return () => clearTimeout(timeout);
-  }, [status, router]);
 
   return (
     <div className={clsx('min-h-screen', 'bg-[#0a0a0a]', 'flex', 'flex-col', 'items-center', 'justify-center', 'p-4', 'relative', 'overflow-hidden', 'font-sans', 'selection:bg-white/30', 'text-white')}>
@@ -191,9 +213,15 @@ export default function RegisterPage() {
                 <div className={clsx('w-20', 'h-20', 'bg-green-500/20', 'rounded-full', 'flex', 'items-center', 'justify-center', 'mb-6')}>
                   <CheckCircle2 className={clsx('w-10', 'h-10', 'text-green-400')} />
                 </div>
-                <h2 className={clsx('text-3xl', 'font-bold', 'text-white', 'mb-3')}>You're on the list!</h2>
-                <p className="text-gray-400">Keep an eye on your inbox. We'll notify you when Modelstry launches in your area.</p>
-                <p className={clsx('text-sm', 'text-gray-500', 'mt-8', 'animate-pulse')}>Redirecting back home...</p>
+                <h2 className={clsx('text-3xl', 'font-bold', 'text-white', 'mb-3')}>You&apos;re on the list!</h2>
+                <p className="text-gray-400">Keep an eye on your inbox. We&apos;ll notify you when Modelstry launches in your area.</p>
+                <p className={clsx('text-sm', 'text-gray-500', 'mt-8', 'animate-pulse')}>Redirecting to the App Store...</p>
+                <a
+                  href={APP_STORE_URL}
+                  className={clsx('mt-4', 'text-xs', 'text-white', 'underline', 'underline-offset-4', 'hover:text-gray-300', 'transition-colors')}
+                >
+                  Open App Store manually
+                </a>
               </motion.div>
             ) : (
               <motion.form
@@ -207,6 +235,116 @@ export default function RegisterPage() {
                 <div className={clsx('text-center', 'mb-4')}>
                   <h1 className={clsx('text-2xl', 'font-bold', 'text-white', 'mb-1')}>Claim Your Spot</h1>
                   <p className={clsx('text-gray-400', 'text-xs')}>Join the exclusive network of top creatives.</p>
+                </div>
+
+                {/* Animated Pre-Registration Progress */}
+                <div className={clsx('rounded-xl', 'bg-white/[0.03]', 'border', 'border-white/10', 'p-3.5', 'space-y-2.5')}>
+                  <div className={clsx('flex', 'items-center', 'justify-between', 'text-[11px]')}>
+                    <AnimatePresence mode="wait">
+                      <motion.span
+                        key={progressMessage}
+                        initial={{ opacity: 0, y: 4 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -4 }}
+                        transition={{ duration: 0.18 }}
+                        className={clsx(
+                          'font-medium',
+                          completionPercent === 100 ? 'text-emerald-300' : 'text-gray-300'
+                        )}
+                      >
+                        {progressMessage}
+                      </motion.span>
+                    </AnimatePresence>
+                    <motion.span
+                      key={completionPercent}
+                      initial={{ scale: 0.85, opacity: 0.7 }}
+                      animate={{ scale: 1, opacity: 1 }}
+                      transition={{ type: 'spring', stiffness: 400, damping: 20 }}
+                      className={clsx(
+                        'font-semibold',
+                        'tabular-nums',
+                        completionPercent === 100
+                          ? 'text-emerald-300'
+                          : 'text-white'
+                      )}
+                    >
+                      {completionPercent}%
+                    </motion.span>
+                  </div>
+
+                  {/* Gradient Progress Track */}
+                  <div
+                    role="progressbar"
+                    aria-valuenow={completionPercent}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-label="Pre-registration completion"
+                    className={clsx('relative', 'h-2', 'w-full', 'rounded-full', 'bg-white/10', 'overflow-hidden')}
+                  >
+                    <motion.div
+                      initial={{ width: 0 }}
+                      animate={{ width: `${completionPercent}%` }}
+                      transition={{ type: 'spring', stiffness: 160, damping: 24 }}
+                      className={clsx(
+                        'relative',
+                        'h-full',
+                        'rounded-full',
+                        completionPercent === 100
+                          ? 'bg-gradient-to-r from-emerald-400 via-teal-300 to-emerald-400 shadow-[0_0_16px_rgba(52,211,153,0.65)]'
+                          : 'bg-gradient-to-r from-purple-500 via-pink-500 to-blue-400 shadow-[0_0_14px_rgba(236,72,153,0.5)]'
+                      )}
+                    >
+                      {/* Shimmer sweep */}
+                      {completionPercent > 0 && (
+                        <motion.div
+                          animate={{ x: ['-100%', '200%'] }}
+                          transition={{
+                            repeat: Infinity,
+                            duration: 2,
+                            ease: 'linear',
+                            repeatDelay: 0.6,
+                          }}
+                          className={clsx('absolute', 'inset-y-0', 'w-1/2', 'bg-gradient-to-r', 'from-transparent', 'via-white/40', 'to-transparent')}
+                        />
+                      )}
+                    </motion.div>
+                  </div>
+
+                  {/* Step Indicator Dots */}
+                  <div className={clsx('flex', 'items-center', 'justify-between', 'px-0.5')}>
+                    {completionSteps.map((step) => (
+                      <div key={step.key} className={clsx('flex', 'flex-col', 'items-center', 'gap-1')} title={step.label}>
+                        <motion.span
+                          animate={
+                            step.done
+                              ? { scale: [1, 1.35, 1], opacity: 1 }
+                              : { scale: 1, opacity: 0.4 }
+                          }
+                          transition={{ duration: 0.28 }}
+                          className={clsx(
+                            'h-1.5',
+                            'w-1.5',
+                            'rounded-full',
+                            step.done
+                              ? completionPercent === 100
+                                ? 'bg-emerald-300 shadow-[0_0_8px_rgba(110,231,183,0.9)]'
+                                : 'bg-white shadow-[0_0_8px_rgba(255,255,255,0.85)]'
+                              : 'bg-white/25'
+                          )}
+                        />
+                        <span
+                          className={clsx(
+                            'text-[9px]',
+                            'leading-none',
+                            'transition-colors',
+                            step.done ? 'text-gray-200' : 'text-gray-500'
+                          )}
+                        >
+                          {step.label}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
                 </div>
 
                 {/* Error Banner */}
@@ -237,6 +375,29 @@ export default function RegisterPage() {
                     className={clsx('absolute', 'text-sm', 'text-gray-400', 'duration-300', 'transform', '-translate-y-2.5', 'scale-75', 'top-4', 'z-10', 'origin-[0]', 'left-4', 'peer-placeholder-shown:scale-100', 'peer-placeholder-shown:translate-y-0', 'peer-focus:scale-75', 'peer-focus:-translate-y-2.5', 'peer-focus:text-white')}
                   >
                     Name
+                  </label>
+                </div>
+
+                {/* Floating Label Input - Email */}
+                <div className={clsx('relative', 'group')}>
+                  <input
+                    type="email"
+                    id="email"
+                    autoComplete="email"
+                    required
+                    value={formData.email}
+                    onChange={(e) => {
+                      setFormData({ ...formData, email: e.target.value });
+                      if (errorMessage) setErrorMessage(null);
+                    }}
+                    className={clsx('block', 'w-full', 'h-12', 'px-4', 'pt-4', 'pb-1', 'text-sm', 'text-white', 'bg-white/5', 'border', 'border-white/10', 'rounded-xl', 'appearance-none', 'focus:outline-none', 'focus:ring-1', 'focus:ring-white/30', 'focus:border-transparent', 'focus:bg-white/10', 'transition-all', 'peer')}
+                    placeholder=" "
+                  />
+                  <label
+                    htmlFor="email"
+                    className={clsx('absolute', 'text-sm', 'text-gray-400', 'duration-300', 'transform', '-translate-y-2.5', 'scale-75', 'top-4', 'z-10', 'origin-[0]', 'left-4', 'peer-placeholder-shown:scale-100', 'peer-placeholder-shown:translate-y-0', 'peer-focus:scale-75', 'peer-focus:-translate-y-2.5', 'peer-focus:text-white')}
+                  >
+                    Email
                   </label>
                 </div>
 

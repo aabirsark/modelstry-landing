@@ -19,6 +19,7 @@ const auth = getAuth(app);
 
 export interface WaitlistSubmissionData {
   fullName: string;
+  email: string;
   phone: string;
   state: string;
   city: string;
@@ -37,6 +38,11 @@ export async function submitWaitlistRegistration(data: WaitlistSubmissionData) {
       throw new Error("Phone number is required.");
     }
 
+    const cleanEmail = data.email.trim().toLowerCase();
+    if (!cleanEmail) {
+      throw new Error("Email address is required.");
+    }
+
     // 1. Query Firestore waitlist collection to check if phone number already exists
     const waitlistRef = collection(db, "waitlist");
     const q = query(waitlistRef, where("phone", "==", cleanPhone));
@@ -51,6 +57,7 @@ export async function submitWaitlistRegistration(data: WaitlistSubmissionData) {
     // 2. Insert new waitlist submission
     const docRef = await addDoc(waitlistRef, {
       fullName: data.fullName.trim(),
+      email: cleanEmail,
       phone: cleanPhone,
       state: data.state,
       city: data.city,
